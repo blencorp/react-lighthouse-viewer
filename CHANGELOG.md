@@ -6,6 +6,12 @@ renderer changes, see the [Lighthouse releases](https://github.com/GoogleChrome/
 
 ## Unreleased
 
+## 13.8.0
+
+- Bundle Lighthouse 13.8.0.
+- New `onSaveGist` option, from Lighthouse 13.8. It enables **Save as Gist** in the tools menu.
+  See [Save as Gist](https://github.com/blencorp/react-lighthouse-viewer#save-as-gist).
+
 ## 13.7.0
 
 - Bundle Lighthouse 13.7.0.

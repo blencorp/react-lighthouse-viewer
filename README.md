@@ -192,6 +192,7 @@ one.
 | `onSaveFileOverride`      | `(blob: Blob, filename: string) => Promise<void>` | Called to save JSON or HTML, instead of a browser download.                     |
 | `onPrintOverride`         | `(rootEl: HTMLElement) => Promise<void>`          | Called to print, instead of `window.print()`.                                   |
 | `onViewTrace`             | `() => void`                                      | Shows a **View Trace** action and calls this when the user clicks it.           |
+| `onSaveGist`              | `(lhr) => Promise<string \| undefined>`           | Enables **Save as Gist**. See [Save as Gist](#save-as-gist).                    |
 | `onPageAnchorRendered`    | `(link: HTMLAnchorElement) => void`               | Called for each in-report anchor link, so you can change its `href`.            |
 
 #### Save as HTML
@@ -206,6 +207,18 @@ are compared by value, so an inline `options={{ ... }}` object is fine. Callback
 identity: a new function renders the report again, and the user loses scroll position and open
 audits. [React Compiler](https://react.dev/learn/react-compiler) keeps inline callbacks stable for
 you. Without it, wrap callbacks in `useCallback`.
+
+#### Save as Gist
+
+`onSaveGist` enables **Save as Gist** in the tools menu. When the user clicks it, the renderer
+calls `onSaveGist` with the report. Return the new gist ID to disable the item after it saves.
+The report styles hide the item, so show it with your own CSS:
+
+```css
+.lh-topbar .lh-tools__dropdown a[data-action='save-gist'] {
+  display: revert;
+}
+```
 
 ### Next.js and React Server Components
 

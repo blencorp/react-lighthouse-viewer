@@ -30,6 +30,7 @@ export function ReportContainer({ load, options = {} }: ReportContainerProps) {
     onPrintOverride,
     onSaveFileOverride,
     onViewTrace,
+    onSaveGist,
   } = options;
 
   // React calls the cleanup and then this callback again when one of its dependencies changes.
@@ -60,6 +61,7 @@ export function ReportContainer({ load, options = {} }: ReportContainerProps) {
           : (blob, filename) =>
               saveFile(blob, filename, { resolved, prepared, builtInHtml, onSaveFileOverride }),
         onViewTrace,
+        onSaveGist,
       };
       container.replaceChildren(renderReport(prepared, rendererOptions));
       return () => container.replaceChildren();
@@ -77,6 +79,7 @@ export function ReportContainer({ load, options = {} }: ReportContainerProps) {
       onPrintOverride,
       onSaveFileOverride,
       onViewTrace,
+      onSaveGist,
     ],
   );
 
