@@ -119,6 +119,35 @@ describe('LighthouseViewer', () => {
     expect(container.querySelector('.lh-topbar')).toBeNull();
   });
 
+  test('passes onSaveGist to the renderer', async () => {
+    const saved: unknown[] = [];
+    const { container } = await render(
+      <LighthouseViewer
+        report={reportLatest}
+        options={{
+          async onSaveGist(lhr) {
+            saved.push(lhr.lighthouseVersion);
+            return 'gist-id';
+          },
+        }}
+      />,
+    );
+    const item = container.querySelector<HTMLElement>('a[data-action="save-gist"]');
+    expect(item?.hasAttribute('disabled')).toBe(false);
+    // The report styles hide the item. The README shows the CSS that brings it back.
+    expect(item && getComputedStyle(item).display).toBe('none');
+    const style = document.createElement('style');
+    style.textContent =
+      ".lh-topbar .lh-tools__dropdown a[data-action='save-gist'] { display: revert; }";
+    document.head.append(style);
+    expect(item && getComputedStyle(item).display).not.toBe('none');
+    style.remove();
+
+    item?.click();
+    await expect.poll(() => saved).toEqual([reportLatest.lighthouseVersion]);
+    await expect.poll(() => item?.hasAttribute('disabled')).toBe(true);
+  });
+
   test('does not render again for equal option values and stable callbacks', async () => {
     const calls: number[] = [];
     function App() {
