@@ -123,3 +123,44 @@ jobs:
             - When Lighthouse changed: updates it and regenerates the latest sample report.
 
             `pnpm check` passed in the workflow run. Click **Ready for review** to run CI here. Merging this pull request publishes ${{ steps.release.outputs.version }} to npm.
+
+            Merge other pull requests first. After you merge this one, wait for the **Release** run to finish before you merge anything else: the run tags this commit, and that can fail when `main` has moved on.
+
+  # A failed run opens no release pull request, so without this nobody hears about it. A new
+  # Lighthouse release that fails `pnpm check` usually needs a change to the component.
+  notify:
+    needs: [prepare, pull-request]
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TITLE: The Release pull request workflow failed
+        run: |
+          # One open issue collects every failed run.
+          number=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number,title \
+            --jq 'map(select(.title == env.TITLE)) | .[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "It failed again: $RUN_URL"
+            exit 0
+          fi
+          gh issue create --title "$TITLE" --body "$(cat <<BODY
+          [This run]($RUN_URL) failed, so it opened no release pull request.
+
+          If \`pnpm check\` failed on a new Lighthouse version, the component needs a change:
+
+          1. On a branch, run \`node scripts/prepare-release.ts <lighthouse version>\`.
+          2. Fix the component so that \`pnpm check\` passes.
+          3. Open a "Release X.Y.Z" pull request with both changes.
+
+          The workflow cannot make that change itself: its release patch may change only the version,
+          the changelog, the lockfile and the sample report.
+
+          Close this issue when the workflow passes again.
+          BODY
+          )"

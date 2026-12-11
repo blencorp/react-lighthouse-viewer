@@ -78,3 +78,52 @@ jobs:
             awk -v heading="## $VERSION" '$0 == heading { found = 1; next } /^## / { found = 0 } found' CHANGELOG.md
           } > release-notes.md
           gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --notes-file release-notes.md
+
+  # A failed release can leave npm and GitHub out of step, and a new run does not repair that:
+  # it skips a version that npm already has. The issue says how to finish the release by hand.
+  notify:
+    needs: [version, check, publish]
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          VERSION: ${{ needs.version.outputs.version }}
+          TITLE: The Release workflow failed
+        run: |
+          # One open issue collects every failed run.
+          number=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number,title \
+            --jq 'map(select(.title == env.TITLE)) | .[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "It failed again for version \`$VERSION\` at $GITHUB_SHA: $RUN_URL"
+            exit 0
+          fi
+          # Only these three values are filled in. The shell code in the body stays as written.
+          gh issue create --title "$TITLE" --body "$(envsubst '${VERSION} ${GITHUB_SHA} ${RUN_URL}' <<'BODY'
+          [This run](${RUN_URL}) failed for version `${VERSION}` at commit ${GITHUB_SHA}.
+
+          - If npm does not have ${VERSION}, fix the cause, then run **Actions → Release → Run workflow**
+            on `main`.
+          - If npm has ${VERSION} but the GitHub release v${VERSION} is missing, create it as below. The
+            Actions token can fail to create the tag when `main` has moved past the released commit.
+
+          ```bash
+          git fetch origin && git switch --detach ${GITHUB_SHA}
+          lighthouse=$(node -p "require('./packages/react-lighthouse-viewer/package.json').devDependencies.lighthouse")
+          {
+            echo "Bundles the [Lighthouse $lighthouse](https://github.com/GoogleChrome/lighthouse/releases/tag/v$lighthouse) report renderer."
+            echo
+            awk -v heading="## ${VERSION}" '$0 == heading { found = 1; next } /^## / { found = 0 } found' CHANGELOG.md
+          } > release-notes.md
+          gh release create "v${VERSION}" --target "${GITHUB_SHA}" --title "v${VERSION}" --notes-file release-notes.md
+          git switch main
+          ```
+
+          Close this issue when the release is complete.
+          BODY
+          )"
