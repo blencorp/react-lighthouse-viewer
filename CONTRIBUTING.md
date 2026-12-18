@@ -83,8 +83,13 @@ The patch number is ours. You do not change the version by hand.
      pull request → Run workflow**.
 2. The pull request opens as a draft. A maintainer clicks **Ready for review**, which runs CI,
    then reviews and merges it.
+   Merge the release pull request last. Until the **Release** run finishes, merge nothing else:
+   the run tags the release commit, and the Actions token can fail to create that tag when `main`
+   has moved on.
 3. The **Release** workflow sees a version that has no release yet. It runs CI, publishes to npm
    with provenance (npm trusted publishing, no tokens), and creates the tag and the GitHub release.
 4. The **Pages** workflow deploys the example site with fresh sample reports.
+
+When either workflow fails, it opens an issue (or comments on the open one) that says what to do.
 
 Component changes merge to `main` at any time, with a line under `## Unreleased` in the changelog.
