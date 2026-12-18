@@ -6,6 +6,10 @@ renderer changes, see the [Lighthouse releases](https://github.com/GoogleChrome/
 
 ## Unreleased
 
+## 13.9.0
+
+- Bundle Lighthouse 13.9.0.
+
 ## 13.8.0
 
 - Bundle Lighthouse 13.8.0.
