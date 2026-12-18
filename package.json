@@ -13,10 +13,10 @@
     "reports": "node scripts/generate-sample-reports.ts"
   },
   "devDependencies": {
-    "oxfmt": "0.81.0",
-    "oxlint": "1.96.0",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
     "oxlint-tsgolint": "7.0.2009",
-    "playwright": "1.65.2"
+    "playwright": "1.66.0"
   },
   "engines": {
     "node": ">=24"
