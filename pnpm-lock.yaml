@@ -228,8 +228,8 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(playwright@1.66.0)(vite@8.4.2(@types/node@26.6.12))(vitest@5.1.2)
       lighthouse:
-        specifier: 13.9.0
-        version: 13.9.0(supports-color@7.2.0)
+        specifier: 13.9.1
+        version: 13.9.1(supports-color@7.2.0)
       playwright:
         specifier: 1.66.0
         version: 1.66.0
@@ -1308,8 +1308,8 @@ packages:
   lighthouse-stack-packs@1.12.3:
     resolution: {integrity: sha512-d8IsOpE83kbANgnM+Tp8+x6HcMpX9o2ITBiUERssgzAIFdZCQzs/f4k6D0DLQTE59enml9mbAOU52Wu35exWtg==}
 
-  lighthouse@13.9.0:
-    resolution: {integrity: sha512-bMa67zk4q9L+ScKTtCtsIS4WyCkXgmN301fmzcnxajqSAQGhTXs6qvv3fEu2gfcHGqJxk6+NJsPdDxAJrYfiEA==}
+  lighthouse@13.9.1:
+    resolution: {integrity: sha512-cEGMFiVFQeiSaqTgvt1zRTyqzU8hnbo6tsxBvrCW8ZxEHkieH9EuEvWrbkU/d51aYYJNcj8SfaI67/cGeF1s0A==}
     engines: {node: '>=22.19'}
     hasBin: true
 
@@ -2644,7 +2644,7 @@ snapshots:
 
   lighthouse-stack-packs@1.12.3: {}
 
-  lighthouse@13.9.0(supports-color@7.2.0):
+  lighthouse@13.9.1(supports-color@7.2.0):
     dependencies:
       '@paulirish/trace_engine': 0.0.72
       axe-core: 4.14.1
